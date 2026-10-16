@@ -21,10 +21,14 @@ councilorsRouter.get("/current", async (req, res, next) => {
     const { data, error } = await supabase
       .from("sb_council_member_terms")
       .select(
-        `id, term_period, term_start, term_end, status, is_reelected, position, council_member_id,
+        `id, term_period, term_start, term_end, status, is_reelected, position, council_member_id, display_order,
          sb_council_members ( id, full_name, photo, photo_path )`
       )
-      .eq("status", "active");
+      .eq("status", "active")
+      // Official order set by the Secretary/Clerk in eLEGIS Councilor
+      // Management (Vice Mayor, 1st Councilor, ...). Unplaced members last.
+      .order("display_order", { ascending: true, nullsFirst: false })
+      .order("term_start", { ascending: true });
 
     if (error) throw error;
 
@@ -53,7 +57,7 @@ councilorsRouter.get("/previous", async (req, res, next) => {
     const { data, error } = await supabase
       .from("sb_council_member_terms")
       .select(
-        `id, term_period, term_start, term_end, status, is_reelected, position, council_member_id,
+        `id, term_period, term_start, term_end, status, is_reelected, position, council_member_id, display_order,
          sb_council_members ( id, full_name, photo, photo_path )`
       )
       .neq("status", "active")
@@ -74,12 +78,18 @@ councilorsRouter.get("/previous", async (req, res, next) => {
         is_reelected: t.is_reelected,
         term_start: t.term_start,
         term_end: t.term_end,
+        display_order: t.display_order,
       });
     }
 
+    // Each council in the official order set in eLEGIS Councilor Management;
+    // unplaced members last, by when their term started.
+    const byOrder = (a, b) =>
+      (a.display_order ?? Infinity) - (b.display_order ?? Infinity) ||
+      new Date(a.term_start) - new Date(b.term_start);
     const result = [...groups.entries()].map(([term_period, members]) => ({
       term_period,
-      members,
+      members: members.sort(byOrder),
     }));
 
     res.json({ data: result });
