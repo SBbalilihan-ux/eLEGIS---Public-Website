@@ -81,7 +81,6 @@ drafts, and it can't write anything.
 
 ```
 sb-balilihan-public-website/
-├── api/index.js               # Vercel entry: serves the Express app on /api/*
 ├── backend/
 │   └── src/
 │       ├── server.js          # Express app, CORS (GET only), Helmet, rate limits
@@ -173,13 +172,15 @@ Both halves deploy as **one Vercel project**, so the site and its API share a si
 
 Import the repo on Vercel, leave the root directory as the repo root, and set three
 environment variables: `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `FILE_BASE_URL`. That's it —
-`vercel.json` holds the build command, the output directory and the routing.
+`vercel.json` declares both services and the routing between them.
 
-| Piece | How it is served |
-|---|---|
-| `frontend/` | Built by the root `build` script, published from `frontend/dist` |
-| `backend/` | Imported by `api/index.js` and run as a serverless function on `/api/*` |
-| Deep links | Rewritten to `index.html`, so `/legislative/ordinances/<id>` loads |
+| Service | Root | Framework | Public path |
+|---|---|---|---|
+| `backend` | `backend/` | express | `/api/*` |
+| `frontend` | `frontend/` | vite | everything else, including deep links |
+
+Each service builds and installs independently from its own `package.json`, exactly as
+`cd backend && npm install` does locally. `vercel dev` runs both together.
 
 `VITE_API_BASE_URL` is **not** needed on Vercel: the frontend falls back to the relative
 `/api` in a production build. Set it only when the API lives on another host, and remember
