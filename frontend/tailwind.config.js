@@ -43,8 +43,16 @@ export default {
         mono: ["IBM Plex Mono", "ui-monospace", "SFMono-Regular", "monospace"],
       },
       backgroundImage: {
-        "seal-hero":
-          "radial-gradient(circle at 15% 20%, rgba(255,255,255,0.12) 0, transparent 45%), linear-gradient(135deg, #090446 0%, #380075 100%)",
+        // Layered top-to-bottom: a fine engraved texture, a soft dark halo
+        // behind the centred text so it reads cleanly, two off-centre violet
+        // glows for depth, and the navy→violet base.
+        "seal-hero": [
+          "repeating-linear-gradient(135deg, rgba(255,255,255,0.045) 0 1px, transparent 1px 16px)",
+          "radial-gradient(70% 72% at 50% 45%, rgba(9,4,70,0.55) 0, transparent 72%)",
+          "radial-gradient(820px 520px at 6% 12%, rgba(139,79,199,0.55) 0, transparent 62%)",
+          "radial-gradient(780px 520px at 96% 92%, rgba(107,44,168,0.55) 0, transparent 62%)",
+          "linear-gradient(135deg, #0B0550 0%, #2E0068 52%, #420C8C 100%)",
+        ].join(", "),
       },
       boxShadow: {
         card: "0 1px 2px rgba(9,4,70,0.06), 0 6px 20px rgba(9,4,70,0.08)",

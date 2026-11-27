@@ -117,7 +117,7 @@ export default function Home() {
           <p className="whitespace-nowrap text-[11px] font-medium uppercase tracking-wide text-forest-100 sm:text-sm sm:tracking-widest">
             Sangguniang Bayan ng Balilihan, Bohol
           </p>
-          <h1 className="mx-auto mt-3 max-w-2xl font-display text-4xl font-extrabold leading-tight sm:text-5xl">
+          <h1 className="mx-auto mt-3 max-w-2xl font-display text-4xl font-extrabold leading-tight [text-shadow:0_2px_16px_rgba(9,4,70,0.55)] sm:text-5xl">
             Know Your <span className="text-amber-300">Laws.</span>
             <br />
             Shape Your <span className="text-amber-300">Town.</span>
