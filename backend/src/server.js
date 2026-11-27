@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { fileURLToPath } from "node:url";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -46,7 +47,13 @@ app.use("/api/about", aboutRouter);
 app.use(notFoundHandler);
 app.use(errorHandler);
 
-app.listen(PORT, () => {
-  // eslint-disable-next-line no-console
-  console.log(`Public website API listening on http://localhost:${PORT}`);
-});
+// Only listen when started directly (`npm start`). On Vercel the app is
+// imported by api/index.js and run as a serverless function instead.
+if (process.argv[1] && process.argv[1] === fileURLToPath(import.meta.url)) {
+  app.listen(PORT, () => {
+    // eslint-disable-next-line no-console
+    console.log(`Public website API listening on http://localhost:${PORT}`);
+  });
+}
+
+export default app;

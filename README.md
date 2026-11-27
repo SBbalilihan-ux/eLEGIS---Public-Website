@@ -81,6 +81,7 @@ drafts, and it can't write anything.
 
 ```
 sb-balilihan-public-website/
+├── api/index.js               # Vercel entry: serves the Express app on /api/*
 ├── backend/
 │   └── src/
 │       ├── server.js          # Express app, CORS (GET only), Helmet, rate limits
@@ -167,14 +168,32 @@ npm run dev          # http://localhost:5173
 
 ## Deploying
 
-- **Frontend** (any static host). `npm run build`, publish `frontend/dist`. `VITE_API_BASE_URL`
-  must be set **at build time** — Vite bakes it into the bundle, it is not read at runtime.
-  Deep links like `/legislative/ordinances/<id>` need a rewrite-everything-to-`index.html`
-  rule: `frontend/public/_redirects` covers Netlify and Cloudflare Pages, `frontend/vercel.json`
-  covers Vercel. On Render or your own nginx, set the equivalent rule there.
-- **Backend** (any Node host). Set `CORS_ORIGINS` to the live site's origin — the default is
-  `http://localhost:5173`, which blocks the deployed frontend — plus `SUPABASE_URL`,
-  `SUPABASE_ANON_KEY` and `FILE_BASE_URL`. `npm start`, then check `/api/health`.
+Both halves deploy as **one Vercel project**, so the site and its API share a single origin
+(`/` and `/api`) and there is no CORS between them.
+
+Import the repo on Vercel, leave the root directory as the repo root, and set three
+environment variables: `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `FILE_BASE_URL`. That's it —
+`vercel.json` holds the build command, the output directory and the routing.
+
+| Piece | How it is served |
+|---|---|
+| `frontend/` | Built by the root `build` script, published from `frontend/dist` |
+| `backend/` | Imported by `api/index.js` and run as a serverless function on `/api/*` |
+| Deep links | Rewritten to `index.html`, so `/legislative/ordinances/<id>` loads |
+
+`VITE_API_BASE_URL` is **not** needed on Vercel: the frontend falls back to the relative
+`/api` in a production build. Set it only when the API lives on another host, and remember
+Vite bakes it into the bundle at build time.
+
+Two things to know about serverless: `express-rate-limit` keeps its counters in memory, so
+the 120/min and 40/min limits apply per warm instance rather than globally — use Vercel's
+edge rate limiting if you need a hard guarantee. And Vercel's Hobby plan is for
+non-commercial use; an official municipal site likely needs Pro.
+
+To run the backend on a normal always-on host instead (Render, a VPS), nothing changes:
+`npm start` in `backend/` still listens on `PORT`. Set `CORS_ORIGINS` to the site's origin
+then — the default `http://localhost:5173` would block it — and point `VITE_API_BASE_URL`
+at the API before building.
 
 ## Design decisions
 

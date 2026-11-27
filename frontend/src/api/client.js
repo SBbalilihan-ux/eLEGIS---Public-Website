@@ -1,7 +1,11 @@
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:4000/api";
+// In production the API is served from the same Vercel project under /api, so
+// no env var is needed; in dev it's a separate Express process on :4000.
+const BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? "http://localhost:4000/api" : "/api");
 
 async function request(path, params = {}) {
-  const url = new URL(`${BASE_URL}${path}`);
+  // The base is ignored when BASE_URL is absolute, and resolves "/api" when it isn't.
+  const url = new URL(`${BASE_URL}${path}`, window.location.origin);
   Object.entries(params).forEach(([key, value]) => {
     if (value !== undefined && value !== null && value !== "") {
       url.searchParams.set(key, value);
