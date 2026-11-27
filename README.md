@@ -72,7 +72,7 @@ drafts, and it can't write anything.
 
 | Layer | Tools |
 |---|---|
-| Frontend | React 19, Vite 8, React Router 7, Tailwind CSS 3, lucide-react, axios, Oxlint |
+| Frontend | React 19, Vite 8, React Router 7, Tailwind CSS 3, lucide-react, Oxlint |
 | Backend | Node.js, Express 4, Helmet, CORS, compression, express-rate-limit |
 | Data | Supabase (PostgreSQL + Storage) with Row Level Security |
 | Typography | Montserrat (display), Nunito (body), IBM Plex Mono (record numbers) |
@@ -141,8 +141,11 @@ PORT=4000
 SUPABASE_URL=https://<your-project>.supabase.co
 SUPABASE_ANON_KEY=<anon / publishable key>      # never the service-role key
 CORS_ORIGINS=http://localhost:5173              # comma-separated list of allowed sites
-FILE_BASE_URL=                                  # optional: base URL for stored document files
+FILE_BASE_URL=https://<your-project>.supabase.co/storage/v1/object/public/assets
 ```
+`FILE_BASE_URL` is **required**: the office system stores `filepath` as a path inside the
+`assets` bucket (`ordinances/1772….pdf`), not a full URL, so without it every document
+preview and download link is broken. The `assets` bucket must be public.
 ```bash
 npm run dev          # http://localhost:4000  →  check /api/health
 ```
@@ -161,6 +164,17 @@ npm run dev          # http://localhost:5173
 ```
 
 > `.env` files are git-ignored. The site only ever needs the **anon** key. Never put the service-role key here.
+
+## Deploying
+
+- **Frontend** (any static host). `npm run build`, publish `frontend/dist`. `VITE_API_BASE_URL`
+  must be set **at build time** — Vite bakes it into the bundle, it is not read at runtime.
+  Deep links like `/legislative/ordinances/<id>` need a rewrite-everything-to-`index.html`
+  rule: `frontend/public/_redirects` covers Netlify and Cloudflare Pages, `frontend/vercel.json`
+  covers Vercel. On Render or your own nginx, set the equivalent rule there.
+- **Backend** (any Node host). Set `CORS_ORIGINS` to the live site's origin — the default is
+  `http://localhost:5173`, which blocks the deployed frontend — plus `SUPABASE_URL`,
+  `SUPABASE_ANON_KEY` and `FILE_BASE_URL`. `npm start`, then check `/api/health`.
 
 ## Design decisions
 

@@ -1,5 +1,16 @@
 const FILE_BASE_URL = process.env.FILE_BASE_URL || "";
 
+if (!FILE_BASE_URL) {
+  // The office system stores filepath as a relative object path inside the
+  // `assets` bucket ("ordinances/1772…pdf"), never a full URL — so without a
+  // base URL every preview and download link on the site is silently broken.
+  // eslint-disable-next-line no-console
+  console.warn(
+    "[helpers] FILE_BASE_URL is not set — document previews and downloads will not work. " +
+      "Set it to https://<your-project>.supabase.co/storage/v1/object/public/assets"
+  );
+}
+
 /**
  * Parses page/pageSize query params into a safe { from, to, page, pageSize }
  * range for use with Supabase's .range(from, to).

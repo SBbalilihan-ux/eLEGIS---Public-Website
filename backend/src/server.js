@@ -12,6 +12,11 @@ import { generalLimiter, searchLimiter } from "./middleware/rateLimiter.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 
 const app = express();
+
+// Hosted behind a reverse proxy (Render/Railway/nginx): without this, every
+// visitor looks like the proxy and the whole town shares one rate-limit bucket.
+app.set("trust proxy", 1);
+
 const PORT = process.env.PORT || 4000;
 const ALLOWED_ORIGINS = (process.env.CORS_ORIGINS || "http://localhost:5173")
   .split(",")

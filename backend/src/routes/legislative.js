@@ -53,7 +53,7 @@ const RECORD_TYPES = {
     listFields:
       "id, session_number, session_date, session_type, venue, agenda, filename, filetype, status",
     detailFields:
-      "id, session_number, session_date, session_type, venue, agenda, minutes_text, filename, filetype, status",
+      "id, session_number, session_date, session_type, venue, agenda, minutes_text, filename, filetype, filepath, status",
     officialsTable: null,
     officialsFK: null,
     dateField: "session_date",
@@ -98,7 +98,11 @@ async function resolveAuthorMatchIds(config, term) {
     .in("official_id", memberIds);
   if (linkErr) throw linkErr;
 
-  return [...new Set((links || []).map((l) => l[config.officialsFK]))];
+  // shortcut: capped so a one-letter search (which matches every member, and
+  // so potentially every record) can't build an `id.in.(...)` filter longer
+  // than PostgREST's URL limit. Raise/replace with a join if the archive grows
+  // past a few hundred records per author.
+  return [...new Set((links || []).map((l) => l[config.officialsFK]))].slice(0, 200);
 }
 
 // FR-5/FR-6/FR-7: View All Records, with FR-8 search + FR-9 filter + FR-13 pagination
